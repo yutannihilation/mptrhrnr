@@ -1,5 +1,9 @@
 # mptrhrnr
 
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/yutannihilation/mptrhrnr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/yutannihilation/mptrhrnr/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
+
 mptrhrnr gets elevation data from [Mapterhorn](https://mapterhorn.com/) as a
 plain matrix, mainly for [rayshader](https://www.rayshader.com/).
 

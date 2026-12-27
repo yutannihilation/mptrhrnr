@@ -8,6 +8,9 @@ Description: Downloads elevation data for a bounding box from 'Mapterhorn'
     'PMTiles' archives, and returns it as a plain matrix that can be passed
     directly to 'rayshader'. Only the necessary parts of the archives are
     downloaded, using HTTP range requests.
+URL: https://github.com/yutannihilation/mptrhrnr,
+    https://yutannihilation.github.io/mptrhrnr/
+BugReports: https://github.com/yutannihilation/mptrhrnr/issues
 License: MIT + file LICENSE
 Imports: 
     curl,

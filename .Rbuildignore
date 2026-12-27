@@ -1,3 +1,6 @@
 ^mptrhrnr\.Rproj$
 ^\.Rproj\.user$
 ^\.tmp$
+^\.github$
+^_pkgdown\.yml$
+^docs$
