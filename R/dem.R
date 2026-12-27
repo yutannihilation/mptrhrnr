@@ -147,9 +147,10 @@ archive_url <- function(zoom, x, y) {
 
 # https://github.com/tilezen/joerd/blob/master/docs/formats.md#terrarium
 decode_terrarium <- function(x) {
-  # The dimensions are channel, x, and y
-  rgb <- webp::read_webp(x, numeric = FALSE)
-  dim <- dim(rgb)
-  rgb <- array(as.integer(rgb), dim)
-  rgb[1, , ] * 256 + rgb[2, , ] + rgb[3, , ] / 256 - 32768
+  # The dimensions are channel (RGBA), x, and y
+  rgba <- webp::read_webp(x, numeric = FALSE)
+  # A matrix product is faster than extracting each channel
+  elevation <- c(256, 1, 1 / 256, 0) %*% matrix(as.numeric(rgba), 4) - 32768
+  dim(elevation) <- dim(rgba)[2:3]
+  elevation
 }
