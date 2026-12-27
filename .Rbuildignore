@@ -4,3 +4,4 @@
 ^\.github$
 ^_pkgdown\.yml$
 ^docs$
+^man/figures/README-fuji\.webp$
