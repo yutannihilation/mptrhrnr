@@ -28,7 +28,8 @@ to the \code{zscale} argument of rayshader's functions to get the true scale.
 }
 \description{
 Downloads the elevation of a bounding box as a matrix that can be passed
-directly to rayshader.
+directly to rayshader. To color it with the imagery of the same place, use
+\code{\link[=mapterhorn_imagery]{mapterhorn_imagery()}}.
 }
 \section{Credit}{
 

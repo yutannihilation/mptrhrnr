@@ -1,7 +1,8 @@
 #' Get elevation data from Mapterhorn
 #'
 #' Downloads the elevation of a bounding box as a matrix that can be passed
-#' directly to rayshader.
+#' directly to rayshader. To color it with the imagery of the same place, use
+#' [mapterhorn_imagery()].
 #'
 #' @section Credit:
 #' **You need to credit the data sources when you publish anything made with the
@@ -35,87 +36,27 @@
 #' title(sub = mapterhorn_credit())
 #' @export
 mapterhorn_dem <- function(bbox, zoom = NULL) {
-  bbox <- as.numeric(bbox)
-  if (
-    length(bbox) != 4 || anyNA(bbox) || bbox[1] >= bbox[3] || bbox[2] >= bbox[4] ||
-      any(abs(bbox[c(1, 3)]) > 180) || any(abs(bbox[c(2, 4)]) > 85.05)
-  ) {
-    stop(
-      "`bbox` must be c(xmin, ymin, xmax, ymax) in longitude and latitude, ",
-      "and the latitude must be within \u00b185.05",
-      call. = FALSE
-    )
+  planet_zoom <- 12
+  grid <- tile_grid(bbox, zoom, max_zoom = 18)
+  tiles <- read_tiles(grid, "", planet_zoom, split_zoom = 6)
+
+  # Up to `planet_zoom`, tiles are omitted only on the open sea. Above it, tiles
+  # can be missing, or even the archive, because the available zoom depends on the
+  # place.
+  is_global <- grid$zoom <= planet_zoom
+  if (!is_global) {
+    check_missing(tiles, grid$zoom)
   }
 
-  # Web Mercator coordinates from 0 to 1. y is from north to south.
-  x <- bbox[c(1, 3)] / 360 + 0.5
-  y <- 0.5 - asinh(tan(bbox[c(4, 2)] * pi / 180)) / (2 * pi)
-
-  if (is.null(zoom)) {
-    zoom <- floor(log2(1024 / 512 / max(diff(x), diff(y))))
-    zoom <- min(max(zoom, 0), 12)
+  dem <- matrix(if (is_global) 0 else NA_real_, grid$width, grid$height)
+  for (i in which(lengths(tiles) > 0)) {
+    p <- tile_pixels(grid, i)
+    dem[p$x, p$y] <- decode_terrarium(tiles[[i]])[p$tile_x, p$tile_y]
   }
-  if (!is.numeric(zoom) || length(zoom) != 1 || !zoom %in% 0:18) {
-    stop("`zoom` must be an integer from 0 to 18", call. = FALSE)
-  }
-
-  # The first and the last of the pixels and tiles to cover, starting from 0
-  n_pixels <- 512 * 2^zoom
-  px <- c(floor(x[1] * n_pixels), ceiling(x[2] * n_pixels) - 1)
-  py <- c(floor(y[1] * n_pixels), ceiling(y[2] * n_pixels) - 1)
-  tx <- px %/% 512
-  ty <- py %/% 512
-  nx <- diff(tx) + 1
-  ny <- diff(ty) + 1
-  if (nx * ny > 256) {
-    stop(
-      "Too many tiles (", nx * ny, "). ",
-      "Use a smaller `bbox` or a lower `zoom`",
-      call. = FALSE
-    )
-  }
-
-  tiles <- expand.grid(x = tx[1]:tx[2], y = ty[1]:ty[2])
-  tiles$url <- archive_url(zoom, tiles$x, tiles$y)
-
-  # Up to zoom 12, tiles are omitted only on the open sea. Above it, tiles can be
-  # missing, or even the archive, because the available zoom depends on the place.
-  is_global <- zoom <= 12
-  dem <- matrix(if (is_global) 0 else NA_real_, 512 * nx, 512 * ny)
-  for (t in split(tiles, tiles$url)) {
-    data <- pmtiles_read(t$url[1], zoom, t$x, t$y, optional = !is_global)
-    for (i in which(lengths(data) > 0)) {
-      dem[
-        (t$x[i] - tx[1]) * 512 + 1:512,
-        (t$y[i] - ty[1]) * 512 + 1:512
-      ] <- decode_terrarium(data[[i]])
-    }
-  }
-  dem <- dem[
-    px[1]:px[2] - tx[1] * 512 + 1,
-    py[1]:py[2] - ty[1] * 512 + 1,
-    drop = FALSE
-  ]
-
-  if (all(is.na(dem))) {
-    stop("No data at zoom ", zoom, ". Try a lower `zoom`", call. = FALSE)
-  }
-  if (anyNA(dem)) {
-    warning(
-      "Some places have no data at zoom ", zoom, " and are filled with NA. ",
-      "Try a lower `zoom`",
-      call. = FALSE
-    )
-  }
-
-  message(
-    "Please credit the data sources when you publish the result: ",
-    mapterhorn_credit()
-  )
+  message_credit()
 
   earth_circumference <- 2 * pi * 6378137
-  latitude <- mean(bbox[c(2, 4)]) * pi / 180
-  attr(dem, "zscale") <- earth_circumference * cos(latitude) / n_pixels
+  attr(dem, "zscale") <- earth_circumference * cos(grid$latitude * pi / 180) / grid$n_pixels
   attr(dem, "credit") <- mapterhorn_credit()
   dem
 }
@@ -132,17 +73,6 @@ mapterhorn_dem <- function(bbox, zoom = NULL) {
 #' @export
 mapterhorn_credit <- function() {
   "\u00a9 Mapterhorn (https://mapterhorn.com/attribution/)"
-}
-
-# Zoom levels up to 12 are in a single archive. The others are split into the
-# archives by the tiles of zoom 6.
-archive_url <- function(zoom, x, y) {
-  name <- if (zoom <= 12) {
-    rep("planet", length(x))
-  } else {
-    sprintf("6-%d-%d", x %/% 2^(zoom - 6), y %/% 2^(zoom - 6))
-  }
-  paste0("https://download.mapterhorn.com/", name, ".pmtiles")
 }
 
 # https://github.com/tilezen/joerd/blob/master/docs/formats.md#terrarium

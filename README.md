@@ -4,8 +4,9 @@
 [![R-CMD-check](https://github.com/yutannihilation/mptrhrnr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/yutannihilation/mptrhrnr/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-mptrhrnr gets elevation data from [Mapterhorn](https://mapterhorn.com/) as a
-plain matrix, mainly for [rayshader](https://www.rayshader.com/).
+mptrhrnr gets elevation data and imagery from
+[Mapterhorn](https://mapterhorn.com/) as a plain matrix and array, mainly for
+[rayshader](https://www.rayshader.com/).
 
 It reads only the necessary parts of Mapterhorn's
 [PMTiles](https://docs.protomaps.com/pmtiles/) archives with HTTP range
@@ -50,6 +51,36 @@ worldwide, and up to 18 in
 # The Matterhorn
 matterhorn <- mapterhorn_dem(c(7.63, 45.96, 7.69, 46.00), zoom = 14)
 ```
+
+### Draping imagery over the terrain
+
+`mapterhorn_imagery()` gets the true-color imagery. With the same bounding box
+and `zoom`, it covers exactly the same pixels as the elevation.
+
+``` r
+imagery <- mapterhorn_imagery(c(7.63, 45.96, 7.69, 46.00), zoom = 14)
+
+imagery |>
+  # Tell rayshader that these are sRGB colors. Otherwise, they get too bright.
+  rayimage::ray_read_image(
+    source_linear = FALSE, assume_colorspace = rayimage::CS_SRGB
+  ) |>
+  plot_3d(
+    matterhorn, zscale = attr(matterhorn, "zscale"),
+    theta = 140, phi = 30, zoom = 0.7
+  )
+
+render_snapshot()
+```
+
+![The Matterhorn with imagery](man/figures/README-matterhorn.png)
+
+*Elevation and imagery: [© Mapterhorn](https://mapterhorn.com/attribution/)*
+
+The imagery is mainly from Sentinel-2 (10 m). It is available worldwide up to
+zoom 12, and up to 13 on most land within about 56 degrees of the equator. In
+Switzerland, it is available up to zoom 20 (0.1 m). Some places, including Mt.
+Fuji, have defects such as black or white patches.
 
 ### Coloring the terrain by land cover
 
@@ -205,5 +236,5 @@ The page has the full list of the sources. Mapterhorn doesn't add its own
 license to the data, but credit to Mapterhorn itself helps the project too. See
 [Mapterhorn's FAQ](https://mapterhorn.com/faq/) for the details.
 
-The elevation data is by [Mapterhorn](https://mapterhorn.com/) and its data
-sources. This package is not affiliated with Mapterhorn.
+The elevation data and imagery are by [Mapterhorn](https://mapterhorn.com/) and
+its data sources. This package is not affiliated with Mapterhorn.
