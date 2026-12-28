@@ -2,3 +2,4 @@
 
 export(mapterhorn_credit)
 export(mapterhorn_dem)
+export(mapterhorn_imagery)

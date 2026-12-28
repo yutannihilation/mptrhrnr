@@ -1,13 +1,13 @@
 Package: mptrhrnr
-Title: Get Elevation Data from 'Mapterhorn'
+Title: Get Elevation Data and Imagery from 'Mapterhorn'
 Version: 0.0.0.9000
 Authors@R: 
     person("Hiroaki", "Yutani", , "yutani.ini@gmail.com", role = c("aut", "cre"))
-Description: Downloads elevation data for a bounding box from 'Mapterhorn'
-    (<https://mapterhorn.com/>), an open terrain dataset distributed as
-    'PMTiles' archives, and returns it as a plain matrix that can be passed
-    directly to 'rayshader'. Only the necessary parts of the archives are
-    downloaded, using HTTP range requests.
+Description: Downloads elevation data and true-color imagery for a bounding box
+    from 'Mapterhorn' (<https://mapterhorn.com/>), an open dataset distributed
+    as 'PMTiles' archives, and returns them as a plain matrix and array, mainly
+    for 'rayshader'. Only the necessary parts of the archives are downloaded,
+    using HTTP range requests.
 URL: https://github.com/yutannihilation/mptrhrnr,
     https://yutannihilation.github.io/mptrhrnr/
 BugReports: https://github.com/yutannihilation/mptrhrnr/issues
