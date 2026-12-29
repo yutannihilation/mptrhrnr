@@ -2,6 +2,7 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/yutannihilation/mptrhrnr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/yutannihilation/mptrhrnr/actions/workflows/R-CMD-check.yaml)
+[![R-universe version](https://yutannihilation.r-universe.dev/badges/mptrhrnr)](https://yutannihilation.r-universe.dev/mptrhrnr)
 <!-- badges: end -->
 
 mptrhrnr gets elevation data and imagery from
@@ -15,8 +16,10 @@ requests. The only dependencies are curl and webp.
 ## Installation
 
 ``` r
-# install.packages("pak")
-pak::pak("yutannihilation/mptrhrnr")
+install.packages(
+  "mptrhrnr",
+  repos = c("https://yutannihilation.r-universe.dev", "https://cloud.r-project.org")
+)
 ```
 
 ## Usage
